@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: node-app
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: node-app
+
+  template:
+
+    metadata:
+      labels:
+        app: node-app
+
+    spec:
+
+      containers:
+      - name: node-app
+
+        image: meloogk/k8s-demo:v2
+
+        ports:
+        - containerPort: 3000
+
+        env:
+
+        - name: APP_MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: APP_MESSAGE
+
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: DB_PASSWORD
+
+        volumeMounts:
+        - mountPath: "/data"
+          name: storage
+
+        resources:
+          requests:
+            cpu: "100m"
+          limits:
+            cpu: "200m"
+
+      volumes:
+      - name: storage
+        persistentVolumeClaim:
+          claimName: app-pvc
